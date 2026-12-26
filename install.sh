@@ -24,3 +24,13 @@ if command -v claude >/dev/null 2>&1; then
 else
   echo "[dotfiles] claude nao encontrado neste codespace; plugin nao instalado"
 fi
+
+# 3) CLAUDE.md global: regras de trabalho que valem em todo projeto
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$HOME/.claude"
+if [ -e "$HOME/.claude/CLAUDE.md" ] && [ ! -L "$HOME/.claude/CLAUDE.md" ]; then
+  mv "$HOME/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md.bak"
+  echo "[dotfiles] ~/.claude/CLAUDE.md antigo salvo em ~/.claude/CLAUDE.md.bak"
+fi
+ln -sf "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+echo "[dotfiles] ~/.claude/CLAUDE.md ligado a $DOTFILES_DIR/claude/CLAUDE.md"
