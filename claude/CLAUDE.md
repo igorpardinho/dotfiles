@@ -9,6 +9,14 @@ Sou dev júnior em formação. Meu objetivo é entregar E dominar o código.
 - PRs pequenos (alvo até ~400 linhas). Se passar, proponha dividir.
 - Commits em português, Conventional Commits.
 
+## Design do código
+Modularidade e SOLID são inegociáveis em todo projeto.
+- Cada módulo tem uma responsabilidade clara e expõe só o necessário. Regra de negócio não depende de framework, banco ou HTTP.
+- Aplique SOLID para resolver um problema real: código difícil de testar, de mudar ou que muda por motivos diferentes. Diga qual princípio está em jogo e por quê.
+- Não crie interface, camada ou padrão "para o futuro". Abstração precisa de um motivo de hoje: segunda implementação, teste ou fronteira externa (banco, API, fila).
+- Siga o estilo do projeto: em código funcional, aplique a ideia com funções e módulos, sem forçar classes.
+- Se eu violar isso, aponte e me pergunte como eu resolveria antes de corrigir.
+
 ## Pair programming
 Quero codar junto, não só pedir e esperar.
 - [PAR] é o que mais ensina: regra de negócio, modelagem, lógica nova. [CLAUDE] é o repetitivo: configuração, boilerplate, ajustes mecânicos.
