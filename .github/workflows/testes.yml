@@ -1,0 +1,33 @@
+name: testes
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -S warning install.sh tests/install_test.sh
+      - run: tests/install_test.sh
+  instalacao-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instala em um contêiner limpo, como o usuário vscode
+        run: |
+          docker run --rm -i --user vscode -e HOME=/home/vscode \
+            -e WAKATIME_API_KEY=chave-falsa -v "$PWD:/dotfiles:ro" -w /home/vscode \
+            mcr.microsoft.com/devcontainers/base:ubuntu-24.04 bash -s <<'FIM'
+          set -eu
+          /dotfiles/install.sh </dev/null
+          echo "--- confere em um terminal novo"
+          bash -ic 'claude --version' </dev/null
+          zsh -ic 'claude --version' </dev/null
+          export PATH="$HOME/.local/bin:$PATH"
+          claude plugin list </dev/null | tee /tmp/plugins
+          grep -q claude-code-wakatime /tmp/plugins
+          test "$HOME/.claude/CLAUDE.md" -ef /dotfiles/claude/CLAUDE.md
+          FIM
