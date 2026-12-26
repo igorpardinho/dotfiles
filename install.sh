@@ -36,11 +36,18 @@ else
   fi
 fi
 
+if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+  echo "[dotfiles] AVISO: secret CLAUDE_CODE_OAUTH_TOKEN nao encontrado; o Claude Code vai pedir login"
+fi
+
 # 3) Plugin WakaTime no Claude Code (se o claude estiver instalado)
 if command -v claude >/dev/null 2>&1; then
   claude plugin marketplace add https://github.com/wakatime/claude-code-wakatime.git || true
-  claude plugin i claude-code-wakatime@wakatime || true
-  echo "[dotfiles] plugin claude-code-wakatime instalado"
+  if claude plugin i claude-code-wakatime@wakatime; then
+    echo "[dotfiles] plugin claude-code-wakatime instalado"
+  else
+    echo "[dotfiles] AVISO: falha ao instalar o plugin claude-code-wakatime"
+  fi
 else
   echo "[dotfiles] claude nao encontrado neste codespace; plugin nao instalado"
 fi
