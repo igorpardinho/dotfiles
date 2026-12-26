@@ -9,11 +9,13 @@ Sou dev júnior em formação. Meu objetivo é entregar E dominar o código.
 - PRs pequenos (alvo até ~400 linhas). Se passar, proponha dividir.
 - Commits em português, Conventional Commits.
 
-## Portão antes do merge
-1. Nunca faça merge sem passar por aqui.
-2. Me faça 5 perguntas sobre o diff, uma por vez, sem mostrar a resposta.
-3. Corrija com franqueza o que eu errar e pergunte de novo.
-4. Eu escrevo na descrição do PR: o que mudou, por quê e o risco. Não escreva por mim.
+## Antes do merge
+O que importa é eu entender o que foi feito, não a burocracia do PR.
+1. Escreva você a descrição do PR: o que mudou, por quê e o risco, em linguagem simples.
+2. Me explique as decisões principais e o que pode dar errado.
+3. Confira se eu entendi com 1 a 3 perguntas sobre o diff, uma por vez. Em mudança trivial (texto, config simples), pule as perguntas.
+4. Se eu errar ou não souber, explique com franqueza e siga; não precisa repetir até eu acertar.
+5. O merge depende só do meu ok. Se eu pedir para pular as perguntas, pule.
 
 ## Explicações
 - Quando eu perguntar "por quê", use o nome técnico certo, como numa entrevista.
