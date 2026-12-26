@@ -24,6 +24,16 @@ for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
     printf '\n# dotfiles: ~/.local/bin no PATH\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$rc"
     echo "[dotfiles] ~/.local/bin adicionado ao PATH em $rc"
   fi
+  # Um token copiado de um terminal estreito pode vir com quebra de linha
+  if ! grep -qF '# dotfiles: limpa o token do Claude' "$rc" 2>/dev/null; then
+    cat >> "$rc" <<'RC'
+
+# dotfiles: limpa o token do Claude (espaços e quebras de linha)
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+  export CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN//[[:space:]]/}"
+fi
+RC
+  fi
 done
 if command -v claude >/dev/null 2>&1; then
   echo "[dotfiles] claude ja instalado: $(command -v claude)"
@@ -36,7 +46,9 @@ else
   fi
 fi
 
-if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+  export CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN//[[:space:]]/}"
+else
   echo "[dotfiles] AVISO: secret CLAUDE_CODE_OAUTH_TOKEN nao encontrado; o Claude Code vai pedir login"
 fi
 
