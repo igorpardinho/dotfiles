@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Dotfiles do Igor para GitHub Codespaces
 # Instala o Claude Code, o plugin WakaTime nele (chave vinda do secret
-# WAKATIME_API_KEY do Codespaces) e liga o CLAUDE.md global.
+# WAKATIME_API_KEY do Codespaces), prepara a extensão WakaTime do VS Code e
+# liga o CLAUDE.md global.
 set -u
 
 # 1) ~/.wakatime.cfg a partir do secret (nunca commitar a chave)
@@ -33,6 +34,19 @@ if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
   export CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN//[[:space:]]/}"
 fi
 RC
+  fi
+  # O comando code só funciona em um terminal do VS Code, e não durante este
+  # script; por isso o primeiro terminal instala a extensão, em segundo plano
+  if ! grep -qF '# dotfiles: extensão WakaTime' "$rc" 2>/dev/null; then
+    cat >> "$rc" <<'RC'
+
+# dotfiles: extensão WakaTime no VS Code (instala uma vez)
+if [ -n "${VSCODE_IPC_HOOK_CLI:-}" ] && [ ! -e "$HOME/.wakatime-vscode-instalada" ]; then
+  ( { code --install-extension WakaTime.vscode-wakatime &&
+      touch "$HOME/.wakatime-vscode-instalada"; } > "$HOME/.wakatime-vscode.log" 2>&1 & )
+fi
+RC
+    echo "[dotfiles] extensao WakaTime sera instalada no primeiro terminal do VS Code ($rc)"
   fi
 done
 if command -v claude >/dev/null 2>&1; then
