@@ -56,5 +56,38 @@ checa "não cria token quando ele falta" test "$(env -i HOME="$TMP/home" PATH=/u
 checa "não duplica a limpeza do token" test "$(grep -c '^# dotfiles: limpa' "$TMP/home/.bashrc")" = 1
 checa "não grava o token no .bashrc" nao_contem "$(cat "$TMP/home/.bashrc")" abc
 
+# Extensão WakaTime: instalada pelo primeiro terminal aberto dentro do VS Code
+MARCA="$TMP/home/.wakatime-vscode-instalada"
+printf '#!/bin/bash\necho "$*" >> "$HOME/code-chamado"\nexit "${CODE_RC:-0}"\n' > "$TMP/bin/code"
+chmod +x "$TMP/bin/code"
+abre_terminal() { # abre_terminal shell arquivo-rc [VAR=valor...]
+  local sh="$1" rc="$2"; shift 2
+  env -i HOME="$TMP/home" PATH="$TMP/bin:/usr/bin:/bin" "$@" "$sh" -c '. "$1"' _ "$TMP/home/$rc"
+}
+espera() { # espera até 5s o comando dar certo (a instalação roda em segundo plano)
+  local _; for _ in $(seq 50); do "$@" 2>/dev/null && return 0; sleep 0.1; done; return 1
+}
+chamadas() { [ "$(wc -l < "$TMP/home/code-chamado")" -eq "$1" ]; }
+
+abre_terminal bash .bashrc; sleep 0.5
+checa "não chama o code fora do VS Code" test ! -e "$TMP/home/code-chamado"
+abre_terminal bash .bashrc VSCODE_IPC_HOOK_CLI=/tmp/falso CODE_RC=1
+checa "chama o code no terminal do VS Code" espera grep -qx -- '--install-extension WakaTime.vscode-wakatime' "$TMP/home/code-chamado"
+sleep 0.5
+checa "não marca como instalada quando falha" test ! -e "$MARCA"
+abre_terminal bash .bashrc VSCODE_IPC_HOOK_CLI=/tmp/falso
+checa "tenta de novo depois de uma falha" espera chamadas 2
+checa "marca como instalada quando dá certo" espera test -e "$MARCA"
+abre_terminal bash .bashrc VSCODE_IPC_HOOK_CLI=/tmp/falso; sleep 0.5
+checa "não reinstala nos terminais seguintes" chamadas 2
+if command -v zsh >/dev/null; then
+  rm -f "$MARCA"
+  abre_terminal zsh .zshrc VSCODE_IPC_HOOK_CLI=/tmp/falso
+  checa "instala também pelo zsh" espera chamadas 3
+else
+  echo "pulo - instala também pelo zsh (zsh não instalado)"
+fi
+checa "não duplica o bloco da extensão" test "$(grep -c '^# dotfiles: extensão WakaTime' "$TMP/home/.bashrc")" = 1
+
 echo "$falhas falha(s)"
 [ "$falhas" -eq 0 ]
