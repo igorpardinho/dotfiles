@@ -35,8 +35,8 @@ if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
 fi
 RC
   fi
-  # O comando code só funciona em um terminal do VS Code, e não durante este
-  # script; por isso o primeiro terminal instala a extensão, em segundo plano
+  # Reserva do passo 4: o primeiro terminal do VS Code garante a extensão, em
+  # segundo plano (o comando code só funciona ali, e não durante este script)
   if ! grep -qF '# dotfiles: extensão WakaTime' "$rc" 2>/dev/null; then
     cat >> "$rc" <<'RC'
 
@@ -46,7 +46,7 @@ if [ -n "${VSCODE_IPC_HOOK_CLI:-}" ] && [ ! -e "$HOME/.wakatime-vscode-instalada
       touch "$HOME/.wakatime-vscode-instalada"; } > "$HOME/.wakatime-vscode.log" 2>&1 & )
 fi
 RC
-    echo "[dotfiles] extensao WakaTime sera instalada no primeiro terminal do VS Code ($rc)"
+    echo "[dotfiles] extensao WakaTime sera conferida no primeiro terminal do VS Code ($rc)"
   fi
 done
 if command -v claude >/dev/null 2>&1; then
@@ -78,7 +78,27 @@ else
   echo "[dotfiles] claude nao encontrado neste codespace; plugin nao instalado"
 fi
 
-# 4) CLAUDE.md global: regras de trabalho que valem em todo projeto
+# 4) Extensão WakaTime no VS Code, pelo servidor que já vem no disco do
+# codespace. Essa pasta não é documentada; se ela mudar, vale a reserva acima
+VSCODE_SERVIDORES="${VSCODE_SERVIDORES:-/vscode/bin/linux-x64}"
+servidor="$(
+  for dir in "$VSCODE_SERVIDORES"/*/; do
+    [ -x "${dir}bin/code-server" ] || continue
+    data="$(grep -oE '"date": *"[^"]+"' "${dir}product.json" 2>/dev/null | cut -d'"' -f4)"
+    printf '%s %s\n' "${data:-0}" "${dir}bin/code-server"
+  done | sort | tail -n 1 | cut -d' ' -f2-
+)"
+if [ -z "$servidor" ]; then
+  echo "[dotfiles] servidor do VS Code nao encontrado; a extensao WakaTime fica para o primeiro terminal"
+elif timeout 60 "$servidor" --server-data-dir "$HOME/.vscode-remote" \
+  --extensions-dir "$HOME/.vscode-remote/extensions" \
+  --install-extension WakaTime.vscode-wakatime </dev/null; then
+  echo "[dotfiles] extensao WakaTime instalada no VS Code"
+else
+  echo "[dotfiles] AVISO: falha ao instalar a extensao WakaTime; o primeiro terminal do VS Code tenta de novo"
+fi
+
+# 5) CLAUDE.md global: regras de trabalho que valem em todo projeto
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$HOME/.claude"
 if [ -e "$HOME/.claude/CLAUDE.md" ] && [ ! -L "$HOME/.claude/CLAUDE.md" ]; then
