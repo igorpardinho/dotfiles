@@ -56,6 +56,26 @@ checa "não cria token quando ele falta" test "$(env -i HOME="$TMP/home" PATH=/u
 checa "não duplica a limpeza do token" test "$(grep -c '^# dotfiles: limpa' "$TMP/home/.bashrc")" = 1
 checa "não grava o token no .bashrc" nao_contem "$(cat "$TMP/home/.bashrc")" abc
 
+# Extensão WakaTime na criação do codespace, pelo servidor do VS Code em disco
+servidor_falso() { # servidor_falso versão data
+  mkdir -p "$TMP/vscode/$1/bin"
+  printf '{\n  "date": "%s"\n}\n' "$2" > "$TMP/vscode/$1/product.json"
+  printf '#!/bin/bash\necho "%s $*" >> "$HOME/servidor-chamado"\nexit "${SERVIDOR_RC:-0}"\n' "$1" > "$TMP/vscode/$1/bin/code-server"
+  chmod +x "$TMP/vscode/$1/bin/code-server"
+}
+saida="$(roda VSCODE_SERVIDORES="$TMP/vscode")"
+checa "sem servidor do VS Code, deixa para o terminal" contem "$saida" "servidor do VS Code nao encontrado"
+servidor_falso aaa 2026-12-19T00:41:15Z
+servidor_falso bbb 2026-11-07T00:56:09Z
+saida="$(roda VSCODE_SERVIDORES="$TMP/vscode")"
+checa "instala a extensão com o servidor mais novo" grep -qx -- "aaa --server-data-dir $TMP/home/.vscode-remote --extensions-dir $TMP/home/.vscode-remote/extensions --install-extension WakaTime.vscode-wakatime" "$TMP/home/servidor-chamado"
+checa "chama o servidor uma vez só" test "$(wc -l < "$TMP/home/servidor-chamado" 2>/dev/null)" -eq 1
+checa "avisa extensão instalada" contem "$saida" "extensao WakaTime instalada no VS Code"
+saida="$(roda VSCODE_SERVIDORES="$TMP/vscode" SERVIDOR_RC=1)"
+checa "não diz que instalou a extensão quando falha" nao_contem "$saida" "extensao WakaTime instalada no VS Code"
+checa "avisa que a extensão falhou" contem "$saida" "AVISO: falha ao instalar a extensao WakaTime"
+checa "continua a instalação depois da falha" contem "$saida" "CLAUDE.md ligado"
+
 # Extensão WakaTime: instalada pelo primeiro terminal aberto dentro do VS Code
 MARCA="$TMP/home/.wakatime-vscode-instalada"
 printf '#!/bin/bash\necho "$*" >> "$HOME/code-chamado"\nexit "${CODE_RC:-0}"\n' > "$TMP/bin/code"
